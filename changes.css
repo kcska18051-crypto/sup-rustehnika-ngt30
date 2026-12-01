@@ -46,3 +46,6 @@ body h1,body h2,body h3,body h4{line-height:var(--heading-leading)}
 /* Keep the original related-products navigation inside its page column. */
 .popular-goods>.swiper-container:has(.similar-local-track){box-sizing:border-box;width:100%;max-width:100%;margin-left:0;margin-right:0;padding-left:0;padding-right:0}.popular-goods .similar-local-track{width:100%}
 @media(min-width:1024px){.review-reply{box-sizing:border-box;min-height:162px}}
+
+/* Review count and empty state. */
+.review-count{color:#666;font-weight:400}.reviews-empty{padding:28px 32px;background:#f6f6f6;border-left:3px solid var(--brand-yellow)}.reviews-empty .reviews-empty-title{font-size:18px;font-weight:500;line-height:1.5;margin:0 0 8px!important;color:#262626}.reviews-empty .reviews-empty-text{font-size:15px;line-height:1.5;margin:0!important;color:#666}.reviews-is-empty .review-write{background:var(--brand-yellow);border-color:var(--brand-yellow);color:#262626}.reviews-is-empty .review-write:hover{background:#ffc52b}.reviews-empty[hidden],.review-window[hidden],.review-status[hidden]{display:none!important}@media(max-width:600px){.reviews-empty{padding:22px 20px}.reviews-empty .reviews-empty-title{font-size:17px}}
