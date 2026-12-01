@@ -50,7 +50,39 @@ const track=$('.review-track'),prev=$('.review-prev'),next=$('.review-next');
 function perView(){return matchMedia('(max-width:600px)').matches?1:matchMedia('(max-width:1023px)').matches?2:4}
 function position(){const count=perView();reviewIndex=Math.max(0,Math.min(reviewIndex,Math.max(0,reviews.length-count)));const card=$('.review-card',track);const step=card?card.getBoundingClientRect().width+parseFloat(getComputedStyle(track).gap):0;track.style.transform=`translateX(${-reviewIndex*step}px)`;prev.disabled=reviewIndex===0;next.disabled=reviewIndex>=reviews.length-count;$('.review-actions').hidden=reviews.length<=4&&reviews.length<=count;$$('.review-card',track).forEach((c,i)=>{const hidden=i<reviewIndex||i>=reviewIndex+count;c.inert=hidden;c.setAttribute('aria-hidden',String(hidden))});$('.review-status').textContent=reviews.length?`${reviewIndex+1}–${Math.min(reviewIndex+count,reviews.length)} из ${reviews.length}`:'Пока нет отзывов';}
 function clampButtons(){$$('.review-card',track).forEach(c=>{const p=$('.review-text',c),b=$('.review-more',c);if(b.getAttribute('aria-expanded')!=='true')b.hidden=p.scrollHeight<=p.clientHeight+1})}
-function renderReviews(){ReviewPhotos.clearCards();track.replaceChildren();for(const [i,r] of reviews.entries()){const card=document.createElement('article');card.className='review-card'+(r.featured?' featured':'');card.innerHTML='<div class="review-name"></div><p class="review-text collapsed"></p><button class="review-more" aria-expanded="false">Читать весь отзыв</button>';$('.review-name',card).textContent=r.name?.trim()||'Гость';const p=$('.review-text',card);p.textContent=r.text;p.id='review-text-'+i;const b=$('.review-more',card);b.setAttribute('aria-controls',p.id);b.onclick=()=>{const expanded=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',String(expanded));p.classList.toggle('collapsed',!expanded);b.textContent=expanded?'Свернуть':'Читать весь отзыв'};track.append(card);ReviewPhotos.mount(card,r)}position();requestAnimationFrame(clampButtons);anchorHeadings()}
+function reviewDate(value,className){
+  if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}(?:T.*)?$/.test(value))return null;
+  const date=new Date(value.length===10?value+'T12:00:00Z':value);if(Number.isNaN(date.getTime()))return null;
+  const time=document.createElement('time');time.className=className;time.dateTime=value;
+  time.textContent=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Moscow'}).format(date);return time;
+}
+function renderReviews(){
+  ReviewPhotos.clearCards();track.replaceChildren();
+  for(const [i,r] of reviews.entries()){
+    const card=document.createElement('article');card.className='review-card'+(r.featured?' featured':'');
+    const header=document.createElement('header');header.className='review-card-head';
+    const name=document.createElement('div');name.className='review-name';name.textContent=r.name?.trim()||'Гость';header.append(name);
+    const meta=document.createElement('div');meta.className='review-meta';
+    if(Number.isInteger(r.rating)&&r.rating>=1&&r.rating<=5){
+      const rating=document.createElement('span');rating.className='review-rating';rating.setAttribute('role','img');rating.setAttribute('aria-label','Оценка '+r.rating+' из 5');
+      for(let n=1;n<=5;n++){const star=document.createElement('span');star.className=n<=r.rating?'star filled':'star';star.textContent='★';star.setAttribute('aria-hidden','true');rating.append(star)}meta.append(rating);
+    }
+    const date=reviewDate(r.date,'review-date');if(date)meta.append(date);if(meta.childNodes.length)header.append(meta);
+    if(r.demo){const badge=document.createElement('span');badge.className='review-demo';badge.textContent='Демонстрационный отзыв';header.append(badge)}card.append(header);
+    const p=document.createElement('p');p.className='review-text collapsed';p.textContent=r.text;p.id='review-text-'+i;card.append(p);
+    const b=document.createElement('button');b.className='review-more';b.textContent='Читать весь отзыв';b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls',p.id);
+    b.onclick=()=>{const expanded=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',String(expanded));p.classList.toggle('collapsed',!expanded);b.textContent=expanded?'Свернуть':'Читать весь отзыв'};card.append(b);
+    const footer=document.createElement('div');footer.className='review-card-footer';card.append(footer);
+    if(r.reply&&typeof r.reply.text==='string'&&r.reply.text.trim()){
+      const reply=document.createElement('div');reply.className='review-reply';
+      const title=document.createElement('div');title.className='review-reply-title';title.textContent='Ответ Рустехники';reply.append(title);
+      const replyDate=reviewDate(r.reply.date,'review-reply-date');if(replyDate)reply.append(replyDate);
+      const text=document.createElement('p');text.className='review-reply-text';text.textContent=r.reply.text;reply.append(text);footer.append(reply);
+    }
+    track.append(card);ReviewPhotos.mount(card,r);
+  }
+  position();requestAnimationFrame(clampButtons);anchorHeadings();
+}
 prev.onclick=()=>{reviewIndex--;position()};next.onclick=()=>{reviewIndex++;position()};window.addEventListener('resize',()=>{position();clampButtons()});
 $('.review-write').onclick=()=>{
 const f=document.createElement('form');f.className='review-form';
@@ -58,11 +90,15 @@ f.innerHTML='<div class="review-product"><img class="review-product-image" alt="
 $('.review-product-image',f).src=images[0].src;$('.review-product-image',f).alt=images[0].alt;
 $('.review-product-name',f).textContent=$('h1').textContent.trim();
 $('.review-product-price',f).textContent=$('.detail-right .creditprice')?.textContent.trim()||'130 400 ₽';
-f.onsubmit=async e=>{e.preventDefault();const text=f.elements.text.value.trim();if(!text){f.elements.text.setCustomValidity('Введите текст отзыва');f.reportValidity();return}const submit=$('button[type=submit]',f);if(submit.disabled)return;submit.disabled=true;let photoIds;try{photoIds=await attachments.save()}catch{submit.disabled=false;toast('Не удалось сохранить фото. Проверьте свободное место в браузере и повторите.');return}const r={name:f.elements.name.value.trim()||'Гость',text,local:true,photoIds};const local=read('reviews',[]);local.push(r);write('reviews',local);reviews.push(r);reviewIndex=Math.max(0,reviews.length-perView());renderReviews();dialog.close();toast('Отзыв сохранён в этом браузере')};
+f.onsubmit=async e=>{e.preventDefault();const text=f.elements.text.value.trim();if(!text){f.elements.text.setCustomValidity('Введите текст отзыва');f.reportValidity();return}const submit=$('button[type=submit]',f);if(submit.disabled)return;submit.disabled=true;let photoIds;try{photoIds=await attachments.save()}catch{submit.disabled=false;toast('Не удалось сохранить фото. Проверьте свободное место в браузере и повторите.');return}const rating=Number(f.elements.rating.value);if(!Number.isInteger(rating)||rating<1||rating>5){submit.disabled=false;f.reportValidity();return}const r={name:f.elements.name.value.trim()||'Гость',text,rating,date:new Date().toISOString(),local:true,photoIds};const local=read('reviews',[]);local.push(r);write('reviews',local);reviews.push(r);reviewIndex=Math.max(0,reviews.length-perView());renderReviews();dialog.close();toast('Отзыв сохранён в этом браузере')};
+const ratingField=document.createElement('fieldset');ratingField.className='review-rating-field';
+ratingField.innerHTML='<legend>Ваша оценка <span aria-hidden="true">*</span></legend><div class="rating-options">'+[1,2,3,4,5].map(n=>'<label class="rating-option"><input type="radio" name="rating" value="'+n+'" required aria-label="'+n+' из 5"><span aria-hidden="true">★</span></label>').join('')+'</div><span class="rating-hint" aria-live="polite">Выберите оценку от 1 до 5</span>';
+f.querySelector('.review-product').after(ratingField);
+f.addEventListener('change',e=>{if(e.target.name==='rating'){const value=Number(e.target.value);ratingField.querySelectorAll('.rating-option').forEach((label,i)=>label.classList.toggle('selected',i<value));ratingField.querySelector('.rating-hint').textContent='Ваша оценка: '+value+' из 5'}});
 f.elements.text.oninput=()=>f.elements.text.setCustomValidity('');
 openDialog('Оставить отзыв',f);const attachments=ReviewPhotos.attach(f);
 };
-fetch('reviews.json?v=20261110-9').then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>{reviews=[...data,...read('reviews',[])];renderReviews()}).catch(()=>{reviews=read('reviews',[]);renderReviews();toast('Не удалось загрузить отзывы. Обновите страницу.')});
+fetch('reviews.json?v=20261201-1').then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>{reviews=[...data,...read('reviews',[])];renderReviews()}).catch(()=>{reviews=read('reviews',[]);renderReviews();toast('Не удалось загрузить отзывы. Обновите страницу.')});
 // Similar products remain on this page, their arrow advances one card.
 const similar=$('.products-slider .swiper-wrapper')||$$('.swiper-wrapper').find(e=>e.closest('.main')&&e.querySelector('.product-buy'));
 if(similar){similar.classList.add('similar-local-track');similar.style.transform='none';let pos=0;const outer=similar.closest('.swiper-container')?.parentElement||similar.parentElement;$$('.swiper-button',outer).forEach((b,i)=>b.addEventListener('click',()=>{const cards=[...similar.children],w=cards[0]?.getBoundingClientRect().width||0;pos=Math.max(0,Math.min(pos+(b.classList.contains('swiper-button-prev')?-1:1),cards.length-perView()));similar.scrollTo({left:pos*(w+24),behavior:'smooth'})}))}

@@ -65,7 +65,7 @@
         if(i===2&&photos.length>3){const count=document.createElement('span');count.className='review-photo-more';count.textContent='+'+(photos.length-3);b.append(count)}
         b.onclick=()=>view(photos,i);grid.append(b);
       });
-      card.append(grid);
+      const footer=card.querySelector('.review-card-footer');if(footer)footer.prepend(grid);else card.append(grid);
     }catch{ /* Text remains available if browser photo storage is unavailable. */ }
   }
   function attach(form){

@@ -1,0 +1,26 @@
+const assert=require('node:assert/strict');
+module.exports=async(page,root)=>{
+const results=[];const ok=(name,value)=>{assert.ok(value,name);results.push(name)};
+const errors=[];page.on('pageerror',e=>errors.push(e.message));
+await page.goto('http://127.0.0.1:4173',{waitUntil:'domcontentloaded'});await page.waitForSelector('.review-card');
+await page.evaluate(()=>{localStorage.clear();document.documentElement.style.scrollBehavior='auto'});await page.reload({waitUntil:'domcontentloaded'});await page.waitForSelector('.review-rating');
+ok('Six ratings and six review dates',await page.locator('.review-rating').count()===6&&await page.locator('time.review-date').count()===6);
+ok('Two dated company responses',await page.locator('.review-reply time').count()===2);
+ok('Explicit demo labels',await page.locator('.review-demo').count()===6);
+ok('No duplicate characteristics heading',await page.getByRole('heading',{name:'Технические характеристики',exact:true}).count()===0);
+ok('One main heading per section',await page.locator('.detail-descr>.tab>h2,.reviews-head>h2').count()===5);
+await page.locator('.cookie-banner button').click({timeout:1000}).catch(()=>{});
+await page.locator('.review-more').first().click();ok('Long review expands',await page.locator('.review-more').first().getAttribute('aria-expanded')==='true');await page.locator('.review-more').first().click();
+await page.locator('.review-next').click();await page.waitForTimeout(400);ok('Carousel advances one review',await page.locator('.review-status').innerText()==='2–5 из 6');await page.locator('.review-prev').click();
+for(const width of [1440,768,390]){await page.setViewportSize({width,height:1000});await page.waitForTimeout(100);ok('No horizontal overflow '+width,await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));ok('Visible cards '+width,await page.locator('.review-card[aria-hidden=false]').count()===(width===1440?4:width===768?2:1));}
+await page.evaluate(()=>{document.documentElement.style.scrollBehavior='auto';window.scrollTo(0,document.querySelector('#reviews').getBoundingClientRect().top+scrollY-150)});await page.waitForTimeout(200);await page.screenshot({path:root+'/outputs/reviews-mobile.png'});
+await page.setViewportSize({width:1440,height:1100});await page.locator('.review-write').click();await page.locator('#review-name').fill('Проверка');await page.locator('#review-message').fill('Проверка сохранения оценки и даты.');await page.locator('.review-form button[type=submit]').click();ok('Rating is required',await page.locator('dialog[open] .review-form').count()===1&&await page.locator('.review-card').count()===6);
+await page.locator('input[name=rating][value="4"]').check({force:true});ok('Four selected stars',await page.locator('.rating-option.selected').count()===4);await page.screenshot({path:root+'/outputs/review-form.png'});
+await page.locator('.review-form button[type=submit]').click();await page.waitForSelector('.review-card:nth-child(7)');ok('Local rating and date shown',await page.locator('.review-card').last().locator('.review-rating').getAttribute('aria-label')==='Оценка 4 из 5'&&await page.locator('.review-card').last().locator('time.review-date').count()===1);
+await page.reload({waitUntil:'domcontentloaded'});await page.waitForSelector('.review-card:nth-child(7)');ok('Local rating persists after reload',await page.locator('.review-card').last().locator('.review-rating').getAttribute('aria-label')==='Оценка 4 из 5');
+await page.evaluate(()=>localStorage.setItem('rt-reviews',JSON.stringify([{name:'Старый отзыв',text:'Без оценки и даты'}])));await page.reload({waitUntil:'domcontentloaded'});await page.waitForSelector('.review-card:nth-child(7)');ok('Legacy review has no invented metadata',await page.locator('.review-card').last().locator('.review-rating,time').count()===0);
+await page.evaluate(()=>localStorage.clear());await page.reload({waitUntil:'domcontentloaded'});await page.waitForSelector('.review-photo-tile');await page.locator('.review-card').nth(1).locator('.review-photo-tile').last().click();ok('All five photos available',await page.locator('.photo-count').innerText()==='3 из 5');await page.keyboard.press('ArrowRight');ok('Photo keyboard navigation',await page.locator('.photo-count').innerText()==='4 из 5');await page.keyboard.press('Escape');
+await page.route('**/reviews.json*',route=>route.fulfill({json:[{name:'Некорректные данные',text:'Без метаданных',rating:9,date:'bad',reply:{text:'Ответ без даты',date:'bad'}}]}));await page.reload({waitUntil:'domcontentloaded'});await page.waitForSelector('.review-reply');ok('Invalid metadata omitted safely',await page.locator('.review-rating,time.review-date,time.review-reply-date').count()===0);await page.unroute('**/reviews.json*');
+await page.reload({waitUntil:'domcontentloaded'});await page.waitForSelector('.review-rating');await page.evaluate(()=>{document.documentElement.style.scrollBehavior='auto';window.scrollTo(0,document.querySelector('#reviews').getBoundingClientRect().top+scrollY-100)});await page.waitForTimeout(200);await page.screenshot({path:root+'/outputs/reviews-desktop.png'});
+ok('No JavaScript errors',errors.length===0);return results;
+};
