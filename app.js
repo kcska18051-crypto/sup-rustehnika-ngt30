@@ -47,6 +47,29 @@ $$('a[href^="javascript:"]').filter(a=>a.closest('.purchase-options')||a.textCon
 let reviews=[],reviewIndex=0;
 const reviewSection=$('#reviews');reviewSection.innerHTML='<div class="reviews-head"><h2 id="reviews-title">Отзывы <span class="review-count">(0)</span></h2><div class="review-actions"><button class="review-arrow review-prev" aria-label="Предыдущий отзыв">←</button><button class="review-arrow review-next" aria-label="Следующий отзыв">→</button></div></div><div class="review-window"><div class="review-track"></div></div><div class="reviews-empty" hidden><p class="reviews-empty-title">Об этом товаре пока нет отзывов</p><p class="reviews-empty-text">Поделитесь своим опытом — оставьте первый отзыв.</p></div><span class="review-status" role="status" aria-live="polite"></span><button class="btn btn--light review-write">Написать отзыв</button>';
 const track=$('.review-track'),prev=$('.review-prev'),next=$('.review-next');
+
+function fillProductReviewSummary(element,count,rating){
+  const total=Number.isInteger(count)&&count>0?count:0;
+  const average=Number.isFinite(rating)&&rating>=1&&rating<=5?rating:null;
+  element.replaceChildren();element.classList.toggle('has-reviews',total>0);
+  const star=document.createElement('span');star.className='product-review-star';star.textContent='★';star.setAttribute('aria-hidden','true');element.append(star);
+  const text=document.createElement('span');text.textContent=total?(average===null?'Без оценки':average.toFixed(1))+' | Отзывов: '+total:'отзывов нет';element.append(text);
+  element.setAttribute('aria-label',total?(average===null?'Без оценки':'Оценка '+average.toFixed(1)+' из 5')+', отзывов: '+total:'Отзывов нет');
+}
+const detailReviewSummary=document.createElement('button');detailReviewSummary.type='button';detailReviewSummary.className='product-review-summary detail-review-summary';detailReviewSummary.setAttribute('aria-controls','reviews');
+$('h1').after(detailReviewSummary);detailReviewSummary.onclick=()=>{location.hash='reviews';$('#reviews').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+function updateProductReviewSummary(){
+  const rated=reviews.filter(r=>Number.isInteger(r.rating)&&r.rating>=1&&r.rating<=5);
+  const average=rated.length?rated.reduce((total,r)=>total+r.rating,0)/rated.length:null;
+  fillProductReviewSummary(detailReviewSummary,reviews.length,average);
+}
+$$('.product').forEach(card=>{
+  const title=$('.product-name',card);if(!title)return;
+  const summary=document.createElement('div');summary.className='product-review-summary listing-review-summary';
+  fillProductReviewSummary(summary,Number(card.dataset.reviewCount),Number(card.dataset.reviewRating));
+  const link=title.closest('a');(link||title).after(summary);
+});
+
 function perView(){return matchMedia('(max-width:600px)').matches?1:matchMedia('(max-width:1023px)').matches?2:4}
 function position(){const empty=reviews.length===0;$('.review-count').textContent='('+reviews.length+')';$('.review-window').hidden=empty;$('.reviews-empty').hidden=!empty;$('.review-status').hidden=empty;reviewSection.classList.toggle('reviews-is-empty',empty);const count=perView();reviewIndex=Math.max(0,Math.min(reviewIndex,Math.max(0,reviews.length-count)));const card=$('.review-card',track);const step=card?card.getBoundingClientRect().width+parseFloat(getComputedStyle(track).gap):0;track.style.transform=`translateX(${-reviewIndex*step}px)`;prev.disabled=reviewIndex===0;next.disabled=reviewIndex>=reviews.length-count;$('.review-actions').hidden=reviews.length<=4&&reviews.length<=count;$$('.review-card',track).forEach((c,i)=>{const hidden=i<reviewIndex||i>=reviewIndex+count;c.inert=hidden;c.setAttribute('aria-hidden',String(hidden))});$('.review-status').textContent=reviews.length?`${reviewIndex+1}–${Math.min(reviewIndex+count,reviews.length)} из ${reviews.length}`:'Пока нет отзывов';}
 function clampButtons(){$$('.review-card',track).forEach(c=>{const p=$('.review-text',c),b=$('.review-more',c);if(b.getAttribute('aria-expanded')!=='true')b.hidden=p.scrollHeight<=p.clientHeight+1})}
@@ -57,6 +80,7 @@ function reviewDate(value,className){
   time.textContent=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Moscow'}).format(date);return time;
 }
 function renderReviews(){
+  updateProductReviewSummary();
   ReviewPhotos.clearCards();track.replaceChildren();
   for(const [i,r] of reviews.entries()){
     const card=document.createElement('article');card.className='review-card'+(r.featured?' featured':'');
