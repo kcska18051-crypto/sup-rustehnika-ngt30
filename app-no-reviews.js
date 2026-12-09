@@ -45,26 +45,45 @@ const one=$$('.detail-right *').find(e=>e.children.length===0&&e.textContent.tri
 $$('a[href^="javascript:"]').filter(a=>a.closest('.purchase-options')||a.textContent.match(/РАССРОЧКУ|КРЕДИТ|ЛИЗИНГ/)).forEach(a=>a.onclick=e=>{e.preventDefault();localForm(a.textContent.trim())});
 // Reviews are data-driven, deliberately not presented as real customer testimonials.
 let reviews=[],reviewIndex=0;
-const reviewSection=$('#reviews');reviewSection.innerHTML='<div class="reviews-head"><h2 id="reviews-title">Отзывы <span class="review-count">(0)</span></h2><div class="review-actions"><button class="review-arrow review-prev" aria-label="Предыдущий отзыв">←</button><button class="review-arrow review-next" aria-label="Следующий отзыв">→</button></div></div><div class="review-window"><div class="review-track"></div></div><div class="reviews-empty" hidden><p class="reviews-empty-title">Об этом товаре пока нет отзывов</p><p class="reviews-empty-text">Поделитесь своим опытом — оставьте первый отзыв.</p></div><span class="review-status" role="status" aria-live="polite"></span><button class="btn btn--light review-write">Написать отзыв</button>';
+let userRating=read('empty-rating',null);if(!Number.isInteger(userRating)||userRating<1||userRating>5)userRating=null;
+const reviewSection=$('#reviews');reviewSection.innerHTML='<div class="reviews-head"><h2 id="reviews-title">Отзывы <span class="review-count">(0)</span></h2><div class="review-actions"><button class="review-arrow review-prev" aria-label="Предыдущий отзыв">←</button><button class="review-arrow review-next" aria-label="Следующий отзыв">→</button></div></div><div class="product-review-summary review-score-summary" role="status" aria-live="polite" hidden></div><div class="review-window"><div class="review-track"></div></div><div class="reviews-empty" hidden><p class="reviews-empty-title">Об этом товаре пока нет отзывов</p><p class="reviews-empty-text">Поставьте оценку или поделитесь опытом — оставьте первый отзыв.</p></div><span class="review-status" role="status" aria-live="polite"></span><div class="review-participation"><button type="button" class="btn review-rate">Оценить товар</button><button type="button" class="btn btn--light review-write">Написать отзыв</button></div>';
 const track=$('.review-track'),prev=$('.review-prev'),next=$('.review-next');
 
-function fillProductReviewSummary(element,count,rating){
+function fillProductReviewSummary(element,count,rating,ratingCount=count){
   const total=Number.isInteger(count)&&count>0?count:0;
+  const votes=Number.isInteger(ratingCount)&&ratingCount>0?ratingCount:0;
   const average=Number.isFinite(rating)&&rating>=1&&rating<=5?rating:null;
-  element.replaceChildren();element.classList.toggle('has-reviews',total>0);
+  element.replaceChildren();element.classList.toggle('has-reviews',votes>0);
   const stars=document.createElement('span');stars.className='product-review-stars';stars.style.display='inline-flex';stars.style.gap='2px';stars.setAttribute('aria-hidden','true');
-  for(let i=0;i<(total?5:1);i++){const star=document.createElement('span');star.className='product-review-star';star.textContent='★';
-    if(total){const fill=average===null?0:Math.max(0,Math.min(1,average-i))*100;star.style.background='linear-gradient(90deg,#ffba08 '+fill+'%,#dedede '+fill+'%)';star.style.backgroundClip='text';star.style.webkitBackgroundClip='text';star.style.color='transparent'}stars.append(star)}element.append(stars);
-  const text=document.createElement('span');text.textContent=total?(average===null?'Без оценки':average.toFixed(1))+' | Отзывов: '+total:'отзывов нет';element.append(text);
-  element.setAttribute('aria-label',total?(average===null?'Без оценки':'Оценка '+average.toFixed(1)+' из 5')+', отзывов: '+total:'Отзывов нет');
+  for(let i=0;i<(votes?5:1);i++){const star=document.createElement('span');star.className='product-review-star';star.textContent='★';
+    if(votes){const fill=average===null?0:Math.max(0,Math.min(1,average-i))*100;star.style.background='linear-gradient(90deg,#ffba08 '+fill+'%,#dedede '+fill+'%)';star.style.backgroundClip='text';star.style.webkitBackgroundClip='text';star.style.color='transparent'}stars.append(star)}element.append(stars);
+  const text=document.createElement('span');text.textContent=votes?(average===null?'Без оценки':average.toFixed(1))+' · Оценок: '+votes+' | Отзывов: '+total:total?'Без оценки | Отзывов: '+total:'отзывов нет';element.append(text);
+  element.setAttribute('aria-label',votes?'Оценка '+average?.toFixed(1)+' из 5, оценок: '+votes+', отзывов: '+total:total?'Отзывов: '+total:'Отзывов нет');
 }
 const detailReviewSummary=document.createElement('button');detailReviewSummary.type='button';detailReviewSummary.className='product-review-summary detail-review-summary';detailReviewSummary.setAttribute('aria-controls','reviews');
 $('h1').after(detailReviewSummary);detailReviewSummary.onclick=()=>{location.hash='reviews';$('#reviews').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
 function updateProductReviewSummary(){
-  const rated=reviews.filter(r=>Number.isInteger(r.rating)&&r.rating>=1&&r.rating<=5);
-  const average=rated.length?rated.reduce((total,r)=>total+r.rating,0)/rated.length:null;
-  fillProductReviewSummary(detailReviewSummary,reviews.length,average);
+  const ratings=reviews.filter(r=>Number.isInteger(r.rating)&&r.rating>=1&&r.rating<=5).map(r=>r.rating);
+  if(userRating!==null)ratings.push(userRating);
+  const average=ratings.length?ratings.reduce((total,n)=>total+n,0)/ratings.length:null;
+  fillProductReviewSummary(detailReviewSummary,reviews.length,average,ratings.length);
+  const summary=$('.review-score-summary');summary.hidden=ratings.length===0;
+  if(ratings.length)fillProductReviewSummary(summary,reviews.length,average,ratings.length);
+  $('.review-rate').textContent=userRating===null?'Оценить товар':'Изменить оценку';
 }
+$('.review-rate').onclick=()=>{
+  const form=document.createElement('form');form.className='rating-only-form';
+  form.innerHTML='<p class="rating-only-intro">Как вам товар?</p><fieldset class="review-rating-field"><legend class="rating-only-legend">Ваша оценка</legend><div class="rating-options">'+[1,2,3,4,5].map(n=>'<label class="rating-option"><input type="radio" name="rating" value="'+n+'" required aria-label="'+n+' из 5"><span aria-hidden="true">★</span></label>').join('')+'</div><span class="rating-hint" aria-live="polite">Выберите от 1 до 5 звёзд</span></fieldset><button type="submit" class="btn rating-only-submit" disabled>Отправить оценку</button>';
+  function selection(){const value=Number(form.elements.rating.value);form.querySelectorAll('.rating-option').forEach((label,i)=>label.classList.toggle('selected',i<value));$('.rating-hint',form).textContent=value?'Ваша оценка: '+value+' из 5':'Выберите от 1 до 5 звёзд';$('.rating-only-submit',form).disabled=!value}
+  form.onchange=selection;
+  if(userRating!==null)form.querySelector('input[value="'+userRating+'"]').checked=true;
+  selection();
+  form.onsubmit=event=>{event.preventDefault();const value=Number(form.elements.rating.value);if(!Number.isInteger(value)||value<1||value>5)return;
+    try{localStorage.setItem('rt-empty-rating',JSON.stringify(value))}catch{toast('Не удалось сохранить оценку в браузере. Попробуйте ещё раз.');return}
+    userRating=value;updateProductReviewSummary();dialog.close();toast('Спасибо! Ваша оценка учтена.');
+  };
+  openDialog('Оценить товар',form);
+};
 $$('.product').forEach(card=>{
   const title=$('.product-name',card);if(!title)return;
   const summary=document.createElement('div');summary.className='product-review-summary listing-review-summary';
