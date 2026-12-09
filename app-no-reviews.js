@@ -46,7 +46,7 @@ $$('a[href^="javascript:"]').filter(a=>a.closest('.purchase-options')||a.textCon
 // Reviews are data-driven, deliberately not presented as real customer testimonials.
 let reviews=[],reviewIndex=0;
 let userRating=read('empty-rating',null);if(!Number.isInteger(userRating)||userRating<1||userRating>5)userRating=null;
-const reviewSection=$('#reviews');reviewSection.innerHTML='<div class="reviews-head"><h2 id="reviews-title">Отзывы <span class="review-count">(0)</span></h2><div class="review-actions"><button class="review-arrow review-prev" aria-label="Предыдущий отзыв">←</button><button class="review-arrow review-next" aria-label="Следующий отзыв">→</button></div></div><div class="product-review-summary review-score-summary" role="status" aria-live="polite" hidden></div><div class="review-window"><div class="review-track"></div></div><div class="reviews-empty" hidden><p class="reviews-empty-title">Об этом товаре пока нет отзывов</p><p class="reviews-empty-text">Поставьте оценку или поделитесь опытом — оставьте первый отзыв.</p></div><span class="review-status" role="status" aria-live="polite"></span><div class="review-participation"><button type="button" class="btn review-rate">Оценить товар</button><button type="button" class="btn btn--light review-write">Написать отзыв</button></div>';
+const reviewSection=$('#reviews');reviewSection.innerHTML='<div class="reviews-head"><h2 id="reviews-title">Отзывы <span class="review-count">(0)</span></h2><div class="review-actions"><button class="review-arrow review-prev" aria-label="Предыдущий отзыв">←</button><button class="review-arrow review-next" aria-label="Следующий отзыв">→</button></div></div><div class="product-review-summary review-score-summary" role="status" aria-live="polite" hidden></div><div class="review-window"><div class="review-track"></div></div><div class="reviews-empty" hidden><p class="reviews-empty-title">Об этом товаре пока нет отзывов</p><p class="reviews-empty-text">Поставьте оценку или поделитесь опытом — оставьте первый отзыв.</p></div><span class="review-status" role="status" aria-live="polite"></span><div class="review-participation"><button type="button" class="btn btn--light review-write">Оставить отзыв</button></div>';
 const track=$('.review-track'),prev=$('.review-prev'),next=$('.review-next');
 
 function fillProductReviewSummary(element,count,rating,ratingCount=count){
@@ -69,21 +69,7 @@ function updateProductReviewSummary(){
   fillProductReviewSummary(detailReviewSummary,reviews.length,average,ratings.length);
   const summary=$('.review-score-summary');summary.hidden=ratings.length===0;
   if(ratings.length)fillProductReviewSummary(summary,reviews.length,average,ratings.length);
-  $('.review-rate').textContent=userRating===null?'Оценить товар':'Изменить оценку';
 }
-$('.review-rate').onclick=()=>{
-  const form=document.createElement('form');form.className='rating-only-form';
-  form.innerHTML='<p class="rating-only-intro">Как вам товар?</p><fieldset class="review-rating-field"><legend class="rating-only-legend">Ваша оценка</legend><div class="rating-options">'+[1,2,3,4,5].map(n=>'<label class="rating-option"><input type="radio" name="rating" value="'+n+'" required aria-label="'+n+' из 5"><span aria-hidden="true">★</span></label>').join('')+'</div><span class="rating-hint" aria-live="polite">Выберите от 1 до 5 звёзд</span></fieldset><button type="submit" class="btn rating-only-submit" disabled>Отправить оценку</button>';
-  function selection(){const value=Number(form.elements.rating.value);form.querySelectorAll('.rating-option').forEach((label,i)=>label.classList.toggle('selected',i<value));$('.rating-hint',form).textContent=value?'Ваша оценка: '+value+' из 5':'Выберите от 1 до 5 звёзд';$('.rating-only-submit',form).disabled=!value}
-  form.onchange=selection;
-  if(userRating!==null)form.querySelector('input[value="'+userRating+'"]').checked=true;
-  selection();
-  form.onsubmit=event=>{event.preventDefault();const value=Number(form.elements.rating.value);if(!Number.isInteger(value)||value<1||value>5)return;
-    try{localStorage.setItem('rt-empty-rating',JSON.stringify(value))}catch{toast('Не удалось сохранить оценку в браузере. Попробуйте ещё раз.');return}
-    userRating=value;updateProductReviewSummary();dialog.close();toast('Спасибо! Ваша оценка учтена.');
-  };
-  openDialog('Оценить товар',form);
-};
 $$('.product').forEach(card=>{
   const title=$('.product-name',card);if(!title)return;
   const summary=document.createElement('div');summary.className='product-review-summary listing-review-summary';
