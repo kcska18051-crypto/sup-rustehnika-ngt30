@@ -45,7 +45,7 @@ const one=$$('.detail-right *').find(e=>e.children.length===0&&e.textContent.tri
 $$('a[href^="javascript:"]').filter(a=>a.closest('.purchase-options')||a.textContent.match(/РАССРОЧКУ|КРЕДИТ|ЛИЗИНГ/)).forEach(a=>a.onclick=e=>{e.preventDefault();localForm(a.textContent.trim())});
 // Reviews are data-driven, deliberately not presented as real customer testimonials.
 let reviews=[],reviewIndex=0;
-const reviewSection=$('#reviews');reviewSection.innerHTML='<div class="reviews-head"><h2 id="reviews-title">Отзывы <span class="review-count">(0)</span></h2><div class="review-actions"><button class="review-arrow review-prev" aria-label="Предыдущий отзыв">←</button><button class="review-arrow review-next" aria-label="Следующий отзыв">→</button></div></div><div class="review-window"><div class="review-track"></div></div><div class="reviews-empty" hidden><p class="reviews-empty-title">Об этом товаре пока нет отзывов</p><p class="reviews-empty-text">Поделитесь своим опытом — оставьте первый отзыв.</p></div><span class="review-status" role="status" aria-live="polite"></span><button class="btn btn--light review-write">Написать отзыв</button>';
+const reviewSection=$('#reviews');reviewSection.innerHTML='<div class="reviews-head"><h2 id="reviews-title">Отзывы <span class="review-count">(0)</span></h2><div class="review-actions"><button class="review-arrow review-prev" aria-label="Предыдущий отзыв">←</button><button class="review-arrow review-next" aria-label="Следующий отзыв">→</button></div></div><div class="review-window"><div class="review-track"></div></div><div class="reviews-empty" hidden><div class="reviews-empty-copy"><p class="reviews-empty-title">Об этом товаре пока нет отзывов</p><p class="reviews-empty-text">Поделитесь своим опытом — оставьте первый отзыв.</p></div><div class="empty-rating-picker"><span class="empty-rating-label">Поставьте оценку</span><div class="empty-rating-stars" role="group" aria-label="Выберите оценку товара"><button type="button" class="empty-rating-star" data-rating="1" aria-label="Оценить на 1 из 5 и оставить отзыв"><span aria-hidden="true">★</span></button><button type="button" class="empty-rating-star" data-rating="2" aria-label="Оценить на 2 из 5 и оставить отзыв"><span aria-hidden="true">★</span></button><button type="button" class="empty-rating-star" data-rating="3" aria-label="Оценить на 3 из 5 и оставить отзыв"><span aria-hidden="true">★</span></button><button type="button" class="empty-rating-star" data-rating="4" aria-label="Оценить на 4 из 5 и оставить отзыв"><span aria-hidden="true">★</span></button><button type="button" class="empty-rating-star" data-rating="5" aria-label="Оценить на 5 из 5 и оставить отзыв"><span aria-hidden="true">★</span></button></div></div></div><span class="review-status" role="status" aria-live="polite"></span><button class="btn btn--light review-write">Написать отзыв</button>';
 const track=$('.review-track'),prev=$('.review-prev'),next=$('.review-next');
 
 function fillProductReviewSummary(element,count,rating){
@@ -110,7 +110,7 @@ function renderReviews(){
 prev.onclick=()=>{reviewIndex--;position()};next.onclick=()=>{reviewIndex++;position()};window.addEventListener('resize',()=>{position();clampButtons()});
 $('.review-write').onclick=()=>{
 const f=document.createElement('form');f.className='review-form';
-f.innerHTML='<div class="review-product"><img class="review-product-image" alt=""><div class="review-product-info"><div class="review-product-meta"><span>В наличии</span><span>Арт. NGT30</span></div><div class="review-product-name"></div><div class="review-product-price"></div></div></div><label class="review-form-label" for="review-name">Имя</label><input id="review-name" name="name" type="text" maxlength="100" autocomplete="given-name"><label class="review-form-label" for="review-message">Текст отзыва</label><textarea id="review-message" name="text" maxlength="10000" required></textarea><button type="submit" class="btn">Отправить</button>';
+f.innerHTML='<div class="review-product"><img class="review-product-image" alt=""><div class="review-product-info"><div class="review-product-meta"><span>Арт. NGT30</span></div><div class="review-product-name"></div><div class="review-product-price"></div></div></div><label class="review-form-label" for="review-name">Имя</label><input id="review-name" name="name" type="text" maxlength="100" autocomplete="given-name"><label class="review-form-label" for="review-message">Текст отзыва</label><textarea id="review-message" name="text" maxlength="10000" required></textarea><button type="submit" class="btn">Отправить</button>';
 $('.review-product-image',f).src=images[0].src;$('.review-product-image',f).alt=images[0].alt;
 $('.review-product-name',f).textContent=$('h1').textContent.trim();
 $('.review-product-price',f).textContent=$('.detail-right .creditprice')?.textContent.trim()||'130 400 ₽';
@@ -122,6 +122,14 @@ f.addEventListener('change',e=>{if(e.target.name==='rating'){const value=Number(
 f.elements.text.oninput=()=>f.elements.text.setCustomValidity('');
 openDialog('Оставить отзыв',f);const attachments=ReviewPhotos.attach(f);
 };
+$$('.empty-rating-star',reviewSection).forEach(button=>button.addEventListener('click',()=>{
+  const value=Number(button.dataset.rating);
+  $$('.empty-rating-star',reviewSection).forEach((star,i)=>star.classList.toggle('selected',i<value));
+  $('.review-write').click();
+  const input=$('.review-form input[name="rating"][value="'+value+'"]',dialog);
+  if(input){input.checked=true;input.dispatchEvent(new Event('change',{bubbles:true}));input.focus()}
+}));
+
 fetch('reviews.json?v=20261201-1').then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>{reviews=[...data,...read('reviews',[])];renderReviews()}).catch(()=>{reviews=read('reviews',[]);renderReviews();toast('Не удалось загрузить отзывы. Обновите страницу.')});
 // Similar products remain on this page, their arrow advances one card.
 const similar=$('.products-slider .swiper-wrapper')||$$('.swiper-wrapper').find(e=>e.closest('.main')&&e.querySelector('.product-buy'));
