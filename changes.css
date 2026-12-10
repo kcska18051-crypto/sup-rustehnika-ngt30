@@ -65,3 +65,13 @@ body h1,body h2,body h3,body h4{line-height:var(--heading-leading)}
 .review-form .rating-option svg{display:block;width:46px;height:46px;fill:currentColor;pointer-events:none}
 .review-form .rating-invalid .rating-hint{color:#b42318}
 @media(max-width:767px){.local-dialog .review-form .rating-option{width:48px;height:52px}.review-form .rating-option svg{width:42px;height:42px}}
+
+/* Match the reference: text left, widely spaced stars centered on the right. */
+.reviews-empty{box-sizing:border-box;min-height:120px}
+.empty-rating-picker{position:relative;min-width:428px}
+.empty-rating-stars{gap:42px}
+.empty-rating-label{position:absolute;width:1px;height:1px;padding:0;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.reviews-is-empty .review-write{background:#fff;border:1px solid #bfbfbf;color:#666}
+.reviews-is-empty .review-write:hover{background:#f6f6f6}
+@media(max-width:1023px){.empty-rating-picker{min-width:280px}.empty-rating-stars{gap:4px}}
+@media(max-width:767px){.reviews-empty{min-height:0}.empty-rating-picker{min-width:0}}
