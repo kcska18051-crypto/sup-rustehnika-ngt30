@@ -46,7 +46,7 @@ $$('a[href^="javascript:"]').filter(a=>a.closest('.purchase-options')||a.textCon
 // Reviews are data-driven, deliberately not presented as real customer testimonials.
 let reviews=[],reviewIndex=0;
 let userRating=read('empty-rating',null);if(!Number.isInteger(userRating)||userRating<1||userRating>5)userRating=null;
-const reviewSection=$('#reviews');reviewSection.innerHTML='<div class="reviews-head"><h2 id="reviews-title">Отзывы <span class="review-count">(0)</span></h2><div class="review-actions"><button class="review-arrow review-prev" aria-label="Предыдущий отзыв">←</button><button class="review-arrow review-next" aria-label="Следующий отзыв">→</button></div></div><div class="product-review-summary review-score-summary" role="status" aria-live="polite" hidden></div><div class="review-window"><div class="review-track"></div></div><div class="reviews-empty" hidden><div class="reviews-empty-copy"><p class="reviews-empty-title">Об этом товаре пока нет отзывов</p><p class="reviews-empty-text">Поставьте оценку или поделитесь опытом — оставьте первый отзыв.</p></div><div class="empty-rating-picker"><span class="empty-rating-label">Поставьте оценку</span><div class="empty-rating-stars" role="group" aria-label="Выберите оценку товара"><button type="button" class="empty-rating-star" data-rating="1" aria-label="Оценить на 1 из 5 и оставить отзыв"><span aria-hidden="true">★</span></button><button type="button" class="empty-rating-star" data-rating="2" aria-label="Оценить на 2 из 5 и оставить отзыв"><span aria-hidden="true">★</span></button><button type="button" class="empty-rating-star" data-rating="3" aria-label="Оценить на 3 из 5 и оставить отзыв"><span aria-hidden="true">★</span></button><button type="button" class="empty-rating-star" data-rating="4" aria-label="Оценить на 4 из 5 и оставить отзыв"><span aria-hidden="true">★</span></button><button type="button" class="empty-rating-star" data-rating="5" aria-label="Оценить на 5 из 5 и оставить отзыв"><span aria-hidden="true">★</span></button></div></div></div><span class="review-status" role="status" aria-live="polite"></span><div class="review-participation"><button type="button" class="btn btn--light review-write">Написать отзыв</button></div>';
+const reviewSection=$('#reviews');reviewSection.innerHTML='<div class="reviews-head"><h2 id="reviews-title">Отзывы <span class="review-count">(0)</span></h2><div class="review-actions"><button class="review-arrow review-prev" aria-label="Предыдущий отзыв">←</button><button class="review-arrow review-next" aria-label="Следующий отзыв">→</button></div></div><div class="product-review-summary review-score-summary" role="status" aria-live="polite" hidden></div><div class="review-window"><div class="review-track"></div></div><div class="reviews-empty" hidden><div class="reviews-empty-copy"><p class="reviews-empty-title">Об этом товаре пока нет отзывов</p><p class="reviews-empty-text">Поставьте оценку или поделитесь опытом — оставьте первый отзыв.</p></div><div class="empty-rating-picker"><span class="empty-rating-label">Поставьте оценку</span><div class="empty-rating-stars" role="group" aria-label="Выберите оценку товара"><button type="button" class="empty-rating-star" data-rating="1" aria-label="Оценить на 1 из 5 и оставить отзыв"><svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg></button><button type="button" class="empty-rating-star" data-rating="2" aria-label="Оценить на 2 из 5 и оставить отзыв"><svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg></button><button type="button" class="empty-rating-star" data-rating="3" aria-label="Оценить на 3 из 5 и оставить отзыв"><svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg></button><button type="button" class="empty-rating-star" data-rating="4" aria-label="Оценить на 4 из 5 и оставить отзыв"><svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg></button><button type="button" class="empty-rating-star" data-rating="5" aria-label="Оценить на 5 из 5 и оставить отзыв"><svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg></button></div></div></div><span class="review-status" role="status" aria-live="polite"></span><div class="review-participation"><button type="button" class="btn btn--light review-write">Написать отзыв</button></div>';
 const track=$('.review-track'),prev=$('.review-prev'),next=$('.review-next');
 
 function fillProductReviewSummary(element,count,rating,ratingCount=count){
@@ -125,17 +125,33 @@ f.onsubmit=async e=>{e.preventDefault();const text=f.elements.text.value.trim();
 const ratingField=document.createElement('fieldset');ratingField.className='review-rating-field';
 ratingField.innerHTML='<legend>Ваша оценка <span aria-hidden="true">*</span></legend><div class="rating-options">'+[1,2,3,4,5].map(n=>'<label class="rating-option"><input type="radio" name="rating" value="'+n+'" required aria-label="'+n+' из 5"><span aria-hidden="true">★</span></label>').join('')+'</div><span class="rating-hint" aria-live="polite">Выберите оценку от 1 до 5</span>';
 f.querySelector('.review-product').after(ratingField);
-f.addEventListener('change',e=>{if(e.target.name==='rating'){const value=Number(e.target.value);ratingField.querySelectorAll('.rating-option').forEach((label,i)=>label.classList.toggle('selected',i<value));ratingField.querySelector('.rating-hint').textContent='Ваша оценка: '+value+' из 5'}});
+f.addEventListener('change',e=>{if(e.target.name==='rating'){const value=Number(e.target.value);showEmptyRating(value,true);ratingField.querySelectorAll('.rating-option').forEach((label,i)=>label.classList.toggle('selected',i<value));ratingField.querySelector('.rating-hint').textContent='Ваша оценка: '+value+' из 5'}});
 f.elements.text.oninput=()=>f.elements.text.setCustomValidity('');
 openDialog('Написать отзыв',f);const attachments=ReviewPhotos.attach(f);
 };
-$$('.empty-rating-star',reviewSection).forEach(button=>button.addEventListener('click',()=>{
-  const value=Number(button.dataset.rating);
-  $$('.empty-rating-star',reviewSection).forEach((star,i)=>star.classList.toggle('selected',i<value));
-  $('.review-write').click();
-  const input=$('.review-form input[name="rating"][value="'+value+'"]',dialog);
-  if(input){input.checked=true;input.dispatchEvent(new Event('change',{bubbles:true}));input.focus()}
-}));
+function showEmptyRating(value,commit=false){
+  const group=$('.empty-rating-stars',reviewSection);if(!group)return;
+  if(commit)group.dataset.selected=String(value);
+  $$('.empty-rating-star',group).forEach(star=>{
+    const n=Number(star.dataset.rating);star.classList.toggle('selected',n<=value);
+    star.setAttribute('aria-pressed',String(n===Number(group.dataset.selected)));
+  });
+  $('.empty-rating-label',reviewSection).textContent=value?'Ваша оценка: '+value+' из 5':'Поставьте оценку';
+}
+$$('.empty-rating-star',reviewSection).forEach(button=>{
+  const group=button.parentElement;
+  button.setAttribute('aria-pressed','false');
+  function preview(){if(!Number(group.dataset.selected))showEmptyRating(Number(button.dataset.rating))}
+  button.addEventListener('pointerenter',preview);button.addEventListener('focus',preview);
+  button.addEventListener('blur',()=>showEmptyRating(Number(group.dataset.selected)||0));
+  button.addEventListener('click',()=>{
+    const value=Number(button.dataset.rating);showEmptyRating(value,true);
+    $('.review-write').click();
+    const input=$('.review-form input[name="rating"][value="'+value+'"]',dialog);
+    if(input){input.checked=true;input.dispatchEvent(new Event('change',{bubbles:true}));input.focus()}
+  });
+});
+$('.empty-rating-stars',reviewSection)?.addEventListener('pointerleave',event=>showEmptyRating(Number(event.currentTarget.dataset.selected)||0));
 
 fetch('reviews-empty.json?v=20261209-1').then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>{reviews=[...data,...read('empty-reviews',[])];renderReviews()}).catch(()=>{reviews=read('empty-reviews',[]);renderReviews();toast('Не удалось загрузить отзывы. Обновите страницу.')});
 // Similar products remain on this page, their arrow advances one card.
