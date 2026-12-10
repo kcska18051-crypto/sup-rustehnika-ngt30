@@ -58,3 +58,10 @@ body h1,body h2,body h3,body h4{line-height:var(--heading-leading)}
 
 /* Explicit selection is authoritative; hover never hides a chosen star. */
 .empty-rating-star svg{display:block;width:46px;height:46px;fill:currentColor;pointer-events:none}.empty-rating-star{color:#dedede}.empty-rating-star.selected{color:#ffba08}.rating-option.selected span{color:var(--brand-yellow)}@media(max-width:767px){.empty-rating-star svg{width:42px;height:42px}}
+
+/* The form uses the same SVG star geometry and selection behavior as the page. */
+.local-dialog .review-form .rating-option{width:52px;height:54px;color:#dedede}
+.local-dialog .review-form .rating-option.selected{color:#ffba08}
+.review-form .rating-option svg{display:block;width:46px;height:46px;fill:currentColor;pointer-events:none}
+.review-form .rating-invalid .rating-hint{color:#b42318}
+@media(max-width:767px){.local-dialog .review-form .rating-option{width:48px;height:52px}.review-form .rating-option svg{width:42px;height:42px}}

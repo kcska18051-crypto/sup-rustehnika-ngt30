@@ -114,11 +114,26 @@ f.innerHTML='<div class="review-product"><img class="review-product-image" alt="
 $('.review-product-image',f).src=images[0].src;$('.review-product-image',f).alt=images[0].alt;
 $('.review-product-name',f).textContent=$('h1').textContent.trim();
 $('.review-product-price',f).textContent=$('.detail-right .creditprice')?.textContent.trim()||'130 400 ₽';
-f.onsubmit=async e=>{e.preventDefault();const text=f.elements.text.value.trim();if(!text){f.elements.text.setCustomValidity('Введите текст отзыва');f.reportValidity();return}const submit=$('button[type=submit]',f);if(submit.disabled)return;submit.disabled=true;let photoIds;try{photoIds=await attachments.save()}catch{submit.disabled=false;toast('Не удалось сохранить фото. Проверьте свободное место в браузере и повторите.');return}const rating=Number(f.elements.rating.value);if(!Number.isInteger(rating)||rating<1||rating>5){submit.disabled=false;f.reportValidity();return}const r={name:f.elements.name.value.trim()||'Гость',text,rating,date:new Date().toISOString(),local:true,photoIds};const local=read('reviews',[]);local.push(r);write('reviews',local);reviews.push(r);reviewIndex=Math.max(0,reviews.length-perView());renderReviews();dialog.close();toast('Отзыв сохранён в этом браузере')};
+f.onsubmit=async e=>{e.preventDefault();if(!Number(f.elements.rating.value)){ratingField.classList.add('rating-invalid');ratingField.querySelector('input').focus();ratingField.querySelector('.rating-hint').textContent='Выберите оценку от 1 до 5';return}const text=f.elements.text.value.trim();if(!text){f.elements.text.setCustomValidity('Введите текст отзыва');f.reportValidity();return}const submit=$('button[type=submit]',f);if(submit.disabled)return;submit.disabled=true;let photoIds;try{photoIds=await attachments.save()}catch{submit.disabled=false;toast('Не удалось сохранить фото. Проверьте свободное место в браузере и повторите.');return}const rating=Number(f.elements.rating.value);if(!Number.isInteger(rating)||rating<1||rating>5){submit.disabled=false;f.reportValidity();return}const r={name:f.elements.name.value.trim()||'Гость',text,rating,date:new Date().toISOString(),local:true,photoIds};const local=read('reviews',[]);local.push(r);write('reviews',local);reviews.push(r);reviewIndex=Math.max(0,reviews.length-perView());renderReviews();dialog.close();toast('Отзыв сохранён в этом браузере')};
 const ratingField=document.createElement('fieldset');ratingField.className='review-rating-field';
-ratingField.innerHTML='<legend>Ваша оценка <span aria-hidden="true">*</span></legend><div class="rating-options">'+[1,2,3,4,5].map(n=>'<label class="rating-option"><input type="radio" name="rating" value="'+n+'" required aria-label="'+n+' из 5"><span aria-hidden="true">★</span></label>').join('')+'</div><span class="rating-hint" aria-live="polite">Выберите оценку от 1 до 5</span>';
+ratingField.innerHTML='<legend>Ваша оценка <span aria-hidden="true">*</span></legend><div class="rating-options" role="radiogroup" aria-label="Ваша оценка" aria-required="true">'+[1,2,3,4,5].map(n=>'<label class="rating-option"><input type="radio" name="rating" value="'+n+'" aria-label="'+n+' из 5"><svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg></label>').join('')+'</div><span class="rating-hint" aria-live="polite">Поставьте оценку</span>';
 f.querySelector('.review-product').after(ratingField);
-f.addEventListener('change',e=>{if(e.target.name==='rating'){const value=Number(e.target.value);showEmptyRating(value,true);ratingField.querySelectorAll('.rating-option').forEach((label,i)=>label.classList.toggle('selected',i<value));ratingField.querySelector('.rating-hint').textContent='Ваша оценка: '+value+' из 5'}});
+function paintFormRating(value){
+  ratingField.querySelectorAll('.rating-option').forEach((label,i)=>label.classList.toggle('selected',i<value));
+  ratingField.querySelector('.rating-hint').textContent=value?'Ваша оценка: '+value+' из 5':'Поставьте оценку';
+}
+const selectedRating=()=>Number(f.elements.rating.value)||0;
+ratingField.querySelectorAll('.rating-option').forEach(label=>{
+  const input=label.querySelector('input');
+  function preview(){if(!selectedRating())paintFormRating(Number(input.value))}
+  label.addEventListener('pointerenter',preview);input.addEventListener('focus',preview);
+  input.addEventListener('blur',()=>paintFormRating(selectedRating()));
+});
+ratingField.querySelector('.rating-options').addEventListener('pointerleave',()=>paintFormRating(selectedRating()));
+f.addEventListener('change',e=>{if(e.target.name==='rating'){
+  const value=selectedRating();paintFormRating(value);showEmptyRating(value,true);
+  ratingField.classList.remove('rating-invalid');
+}});
 f.elements.text.oninput=()=>f.elements.text.setCustomValidity('');
 openDialog('Написать отзыв',f);const attachments=ReviewPhotos.attach(f);
 };
