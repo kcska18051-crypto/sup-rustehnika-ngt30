@@ -120,7 +120,7 @@ ratingField.innerHTML='<legend>Ваша оценка <span aria-hidden="true">*<
 f.querySelector('.review-product').after(ratingField);
 f.addEventListener('change',e=>{if(e.target.name==='rating'){const value=Number(e.target.value);ratingField.querySelectorAll('.rating-option').forEach((label,i)=>label.classList.toggle('selected',i<value));ratingField.querySelector('.rating-hint').textContent='Ваша оценка: '+value+' из 5'}});
 f.elements.text.oninput=()=>f.elements.text.setCustomValidity('');
-openDialog('Оставить отзыв',f);const attachments=ReviewPhotos.attach(f);
+openDialog('Написать отзыв',f);const attachments=ReviewPhotos.attach(f);
 };
 $$('.empty-rating-star',reviewSection).forEach(button=>button.addEventListener('click',()=>{
   const value=Number(button.dataset.rating);
