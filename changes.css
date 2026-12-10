@@ -75,3 +75,6 @@ body h1,body h2,body h3,body h4{line-height:var(--heading-leading)}
 .reviews-is-empty .review-write:hover{background:#f6f6f6}
 @media(max-width:1023px){.empty-rating-picker{min-width:280px}.empty-rating-stars{gap:4px}}
 @media(max-width:767px){.reviews-empty{min-height:0}.empty-rating-picker{min-width:0}}
+
+/* Reference spacing for the desktop empty-review layout. */
+@media(min-width:768px){.detail-descr>#reviews.reviews-is-empty{padding-top:8px!important;padding-bottom:28px!important}#reviews.reviews-is-empty>.reviews-head{margin-bottom:16px}}
