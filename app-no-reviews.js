@@ -166,6 +166,7 @@ $$('.empty-rating-star',reviewSection).forEach(button=>{
 });
 $('.empty-rating-stars',reviewSection)?.addEventListener('pointerleave',event=>showEmptyRating(Number(event.currentTarget.dataset.selected)||0));
 
+showEmptyRating(4,true);
 fetch('reviews-empty.json?v=20261209-1').then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>{reviews=[...data,...read('empty-reviews',[])];renderReviews()}).catch(()=>{reviews=read('empty-reviews',[]);renderReviews();toast('Не удалось загрузить отзывы. Обновите страницу.')});
 // Similar products remain on this page, their arrow advances one card.
 const similar=$('.products-slider .swiper-wrapper')||$$('.swiper-wrapper').find(e=>e.closest('.main')&&e.querySelector('.product-buy'));

@@ -17,7 +17,16 @@
 .rating-only-submit:disabled{opacity:.45;cursor:default!important}
 @media(max-width:600px){.local-dialog:has(.rating-only-form){padding:28px 24px}.review-score-summary{font-size:13px}#reviews .review-participation{gap:10px}#reviews .review-participation .btn{padding:9px 15px}}
 </style>
-</head>
+<style>
+/* Larger empty-state stars for this demonstration. */
+#reviews .empty-rating-picker{min-width:472px}
+#reviews .empty-rating-stars{gap:8px}
+#reviews .empty-rating-star{width:88px;height:90px}
+#reviews .empty-rating-star svg{width:88px;height:88px}
+@media(max-width:1100px){#reviews .reviews-empty{flex-direction:column;align-items:flex-start;gap:20px}#reviews .empty-rating-picker{min-width:0}#reviews .empty-rating-star{width:76px;height:80px}#reviews .empty-rating-star svg{width:76px;height:76px}}
+@media(max-width:600px){#reviews .empty-rating-stars{gap:0}#reviews .empty-rating-star{width:58px;height:62px}#reviews .empty-rating-star svg{width:56px;height:56px}}
+@media(max-width:370px){#reviews .empty-rating-star{width:50px;height:56px}#reviews .empty-rating-star svg{width:50px;height:50px}}
+</style></head>
 
 <body class="body--catalog TalkMeVCredit-initialized supportDesktop supportOffline supportOpened">
     
@@ -1486,4 +1495,4 @@
 
 
 
-<script src="review-photos.js?v=20261201-1" defer></script><script src="app-no-reviews.js?v=20261210-6" defer></script></body></html>
+<script src="review-photos.js?v=20261201-1" defer></script><script src="app-no-reviews.js?v=20261211-1" defer></script></body></html>
