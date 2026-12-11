@@ -125,7 +125,7 @@ function paintFormRating(value){
 const selectedRating=()=>Number(f.elements.rating.value)||0;
 ratingField.querySelectorAll('.rating-option').forEach(label=>{
   const input=label.querySelector('input');
-  function preview(){if(!selectedRating())paintFormRating(Number(input.value))}
+  function preview(){paintFormRating(Number(input.value))}
   label.addEventListener('pointerenter',preview);input.addEventListener('focus',preview);
   input.addEventListener('blur',()=>paintFormRating(selectedRating()));
 });
@@ -149,7 +149,7 @@ function showEmptyRating(value,commit=false){
 $$('.empty-rating-star',reviewSection).forEach(button=>{
   const group=button.parentElement;
   button.setAttribute('aria-pressed','false');
-  function preview(){if(!Number(group.dataset.selected))showEmptyRating(Number(button.dataset.rating))}
+  function preview(){showEmptyRating(Number(button.dataset.rating))}
   button.addEventListener('pointerenter',preview);button.addEventListener('focus',preview);
   button.addEventListener('blur',()=>showEmptyRating(Number(group.dataset.selected)||0));
   button.addEventListener('click',()=>{
