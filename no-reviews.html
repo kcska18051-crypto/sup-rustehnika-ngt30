@@ -25,6 +25,14 @@
 #reviews .empty-rating-star{width:64px;height:64px}
 #reviews .empty-rating-star svg{width:58px;height:58px;flex-shrink:0}
 }
+</style><style>
+/* Mobile reference: larger stars distributed across the available panel width. */
+@media(max-width:767px){
+#reviews .empty-rating-picker{width:100%;min-width:0}
+#reviews .empty-rating-stars{width:100%;justify-content:space-between;gap:0}
+#reviews .empty-rating-star{width:52px;height:58px;flex:0 0 52px}
+#reviews .empty-rating-star svg{width:52px;height:52px;flex-shrink:0}
+}
 </style></head>
 
 <body class="body--catalog TalkMeVCredit-initialized supportDesktop supportOffline supportOpened">
